@@ -1,0 +1,73 @@
+version: '3.8'
+
+x-nautobot-build: &nautobot-build
+  build:
+    args:
+      NAUTOBOT_VER: "${NAUTOBOT_VER}"
+      PYTHON_VER: "${PYTHON_VER}"
+      DOCKERHUB_USER: "${DOCKERHUB_USER}"
+      DOCKERHUB_TOKEN: "${DOCKERHUB_TOKEN}"
+    context: "../"
+    dockerfile: "development/Dockerfile"
+
+x-nautobot-base: &nautobot-base
+  # image: "ghcr.io/nautobot/nautobot:3.0.2"
+  image: "nautobot:1.0.4"
+  env_file:
+    - "development.env"
+    - "creds.env"
+  tty: true
+
+services:
+  nautobot:
+    depends_on:
+      redis:
+        condition: "service_started"
+      db:
+        condition: "service_healthy"
+    <<:
+      - *nautobot-base
+      - *nautobot-build
+
+  worker:
+    entrypoint:
+      - "sh"
+      - "-c"
+      - "nautobot-server celery worker -l $$NAUTOBOT_LOG_LEVEL --events"
+    depends_on:
+      nautobot:
+        condition: "service_healthy"
+    healthcheck:
+      interval: "30s"
+      timeout: "10s"
+      start_period: "30s"
+      retries: 3
+      test: ["CMD", "bash", "-c", "nautobot-server celery inspect ping --destination celery@$$HOSTNAME"]
+    <<: *nautobot-base
+
+  beat:
+    entrypoint:
+      - "sh"
+      - "-c"
+      - "nautobot-server celery beat -l $$NAUTOBOT_LOG_LEVEL"
+    depends_on:
+      nautobot:
+        condition: "service_healthy"
+    healthcheck:
+      disable: true
+    <<: *nautobot-base
+
+  redis:
+    image: redis:6-alpine
+
+  db:
+    image: postgres:13
+    environment:
+      POSTGRES_DB: nautobot
+      POSTGRES_USER: nautobot
+      POSTGRES_PASSWORD: nautobot
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nautobot"]
+      interval: 10s
+      retries: 5
+

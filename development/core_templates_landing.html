@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load helpers %}
+{% load registry %}
+
+{% block extra_styles %}
+    <style>
+        :root {
+            --primary-color: #083c89;
+            --secondary-color: #6610f2;
+            --hcl-gradient: linear-gradient(304deg, var(--secondary-color), var(--primary-color));
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: #f8f9fa;
+        }
+
+        .welcome-section {
+            background: var(--hcl-gradient);
+            color: white;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .feature-card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+            background: white;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+
+        .card-href {
+            text-decoration: none;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="container-fluid p-4">
+        <div class="welcome-section">
+            <h2>Welcome to AI Force NetOps Platform</h2>
+            <p class="mb-0">Transform your network operations with intelligent automation. Streamline
+                configurations, enhance visibility, and accelerate network management.</p>
+        </div>
+
+        <h3 class="mb-4">Key Features</h3>
+        <div class="row g-4">
+            <!-- Configuration Management -->
+            <div class="col-md-6">
+                <div class="card feature-card">
+                    <div class="card-body">
+                        <i class="mdi mdi-account-settings feature-icon mb-3"></i>
+                        <h5 class="card-title">Configuration Management</h5>
+                        <p class="card-text">Centralized control and automation of network configurations with
+                            version control and compliance tracking.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Digital Twin -->
+            <div class="col-md-6">
+                <a href="./digital-twin" class="card-href">
+                    <div class="card feature-card">
+                        <div class="card-body">
+                            <i class="mdi mdi-package-variant feature-icon mb-3"></i>
+                            <h5 class="card-title">Digital Twin</h5>
+                            <p class="card-text">Virtual replica of your network infrastructure for testing,
+                                simulation, and predictive analysis.</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Network Catalog -->
+            <div class="col-md-6">
+                <a href="./catalog" class="card-href">
+                    <div class="card feature-card">
+                        <div class="card-body">
+                            <i class="mdi mdi-folder-multiple feature-icon mb-3"></i>
+                            <h5 class="card-title">Network Catalog</h5>
+                            <p class="card-text">Comprehensive inventory of network assets, services, and
+                                dependencies
+                                in a unified repository.</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Health Dashboard -->
+            <div class="col-md-6">
+                <a href="./health" class="card-href">
+                    <div class="card feature-card">
+                        <div class="card-body">
+                            <i class="mdi mdi-pulse feature-icon mb-3"></i>
+                            <h5 class="card-title">Health Dashboard</h5>
+                            <p class="card-text">Real-time monitoring and visualization of network performance,
+                                health,
+                                and status.</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Inventory Discovery -->
+            <div class="col-md-6">
+                <a href="#" class="card-href">
+                    <div class="card feature-card">
+                        <div class="card-body">
+                            <i class="mdi mdi-magnify feature-icon mb-3"></i>
+                            <h5 class="card-title">Inventory Discovery</h5>
+                            <p class="card-text">Automated network device discovery using SSH/CDP/LLDP to recursively 
+                                find and catalog network infrastructure.</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Device Console -->
+            <div class="col-md-6">
+                <a href="#" class="card-href">
+                    <div class="card feature-card">
+                        <div class="card-body">
+                            <i class="mdi mdi-console-line feature-icon mb-3"></i>
+                            <h5 class="card-title">Device Console</h5>
+                            <p class="card-text">Interactive SSH/Telnet console access to network devices with 
+                                command execution, session management, and multi-device support.</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+{% endblock %}
