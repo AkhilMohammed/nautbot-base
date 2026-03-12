@@ -1,0 +1,560 @@
+{% load static %}
+{% load helpers %}
+{% load plugins %}
+{% load ui_framework %}
+
+{% captureas title_block_content %}
+    {% block title %}{% render_title %}{% endblock %}
+{% endcaptureas %}
+
+<!DOCTYPE html>
+<html lang="en"{% with cookie_theme=request.COOKIES|get_item:'theme' %}{% if cookie_theme == 'dark' or cookie_theme == 'light' %} data-theme="{{cookie_theme}}" data-bs-theme="{{cookie_theme}}"{% endif %}{% endwith %}>
+    <head>
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css" rel="stylesheet">
+        <title>{{ title_block_content }}{% block document_title_extra %}{% endblock %} - {{ settings.BRANDING_TITLE }}</title>
+        {% include 'inc/media.html' %}
+        {% block extra_styles %}{% endblock %}
+        <!-- Custom Branding Overrides -->
+        <style>
+            /* HCL Brand Colors */
+            :root {
+                --primary-color: #0f5fdc;
+                --secondary-color: #5f1ebe;
+                --tertiary-color: #341687;
+                --light-color: #ffffff;
+                --hcl-gradient: linear-gradient(87deg, #341687 -75.07%, #5f1ebe 19.28%, #0f5fdc 115.45%);
+                --sidebar-width: 250px;
+                --sidebar-collapsed-width: 80px;
+            }
+            
+            /* Override Bootstrap primary colors */
+            .btn-primary, .bg-primary {
+                background-color: var(--primary-color) !important;
+                border-color: var(--primary-color) !important;
+                color: white !important;
+            }
+            
+            .btn-primary:hover, .btn-primary:focus {
+                background-color: var(--secondary-color) !important;
+                border-color: var(--secondary-color) !important;
+                color: white !important;
+            }
+            
+            /* Simple logo approach - one logo, two sizes */
+            nav#sidenav a.hcl-simple-logo {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: flex-start !important;
+                padding: 1rem !important;
+            }
+            
+            nav#sidenav a.hcl-simple-logo img.hcl-simple-logo-img {
+                height: 80px !important;
+                width: auto !important;
+                max-width: 180px !important;
+                object-fit: contain !important;
+            }
+            
+            /* When collapsed - smaller logo and centered container */
+            nav#sidenav.nb-sidenav-collapsed a.hcl-simple-logo {
+                justify-content: center !important;
+                padding: 12px !important;
+                width: 64px !important;
+                height: 64px !important;
+            }
+            
+            nav#sidenav.nb-sidenav-collapsed a.hcl-simple-logo img.hcl-simple-logo-img {
+                height: 1.5rem !important;
+            }
+            
+            /* HCL Gradient background for sidenav */
+            #sidenav {
+                background: var(--hcl-gradient) !important;
+            }
+            
+            /* Sidenav toggler button styling */
+            .nb-sidenav-toggler {
+                background: var(--light-color) !important;
+                border-color: var(--primary-color) !important;
+            }
+            
+            .nb-sidenav-toggler:hover,
+            .nb-sidenav-toggler:focus {
+                background: var(--light-color) !important;
+                border-color: var(--secondary-color) !important;
+            }
+            
+            /* Override the exact hover/focus selectors that cause #1e1e1e background */
+            #sidenav .nb-sidenav-list-item:not(:disabled):focus-visible,
+            #sidenav .nb-sidenav-list-item:not(:disabled):hover {
+                background-color: rgba(255, 255, 255, 0.2) !important;
+                font-weight: bold !important;
+                border-radius: 4px !important;
+            }
+            
+            /* Override the orange color (#f93) for active nav items */
+            #sidenav .nb-sidenav-list-item:has(+.nb-sidenav-flyout .nb-sidenav-link-active) {
+                color: white !important;
+                font-weight: bold !important;
+            }
+            
+            /* Active/expanded sidenav list items */
+            #sidenav .nb-sidenav-list-item[aria-expanded="true"] {
+                background-color: rgba(255, 255, 255, 0.2) !important;
+                color: white !important;
+                font-weight: bold !important;
+                border-radius: 4px !important;
+            }
+            
+            /* Override any remaining orange/warning colors */
+            .text-warning, .btn-warning, .bg-warning {
+                color: white !important;
+                background-color: var(--tertiary-color) !important;
+                border-color: var(--tertiary-color) !important;
+            }
+            
+            /* Override the orange color in active flyout links */
+            #sidenav .nb-sidenav-flyout .nb-sidenav-link-active {
+                color: var(--primary-color) !important;
+            }
+            
+            /* Flyout menu styling */
+            #sidenav .nb-sidenav-flyout {
+                background: white !important;
+                color: var(--tertiary-color) !important;
+            }
+            
+            /* Flyout links styling */
+            #sidenav .nb-sidenav-flyout .nb-sidenav-link {
+                color: var(--tertiary-color) !important;
+            }
+            
+            /* Flyout links hover styling */
+            #sidenav .nb-sidenav-flyout .nb-sidenav-link:hover {
+                background: var(--hcl-gradient) !important;
+                color: white !important;
+            }
+            
+            /* Link group headers styling */
+            #sidenav .nb-sidenav-link-group {
+                color: var(--tertiary-color) !important;
+                font-weight: bold !important;
+            }
+            
+            /* Link wrapper hover styling */
+            #sidenav .nb-sidenav-link-wrapper:has(>:focus-visible), 
+            #sidenav .nb-sidenav-link-wrapper:hover {
+                background: var(--hcl-gradient) !important;
+                color: white !important;
+            }
+            
+            /* Simple approach - target the specific active item that has a flyout with active link */
+            #sidenav .nb-sidenav-list-item:has(+.nb-sidenav-flyout .nb-sidenav-link-active) {
+                background: var(--hcl-gradient) !important;
+                color: white !important;
+            }
+            
+            /* Make icons white in active items */
+            #sidenav .nb-sidenav-list-item:has(+.nb-sidenav-flyout .nb-sidenav-link-active) img {
+                filter: brightness(0) invert(1) !important;
+            }
+            
+            /* Also target expanded items */
+            #sidenav .nb-sidenav-list-item[aria-expanded="true"] {
+                background: var(--hcl-gradient) !important;
+                color: white !important;
+            }
+            
+            #sidenav .nb-sidenav-list-item[aria-expanded="true"] img {
+                filter: brightness(0) invert(1) !important;
+            }
+            
+            /* Nuclear option - override ALL icon filters in sidenav */
+            nav#sidenav ul li button.nb-sidenav-list-item img[alt*="icon"] {
+                filter: none !important;
+            }
+            
+            /* Force white icons when parent has active flyout */
+            nav#sidenav ul li:has(+li .nb-sidenav-flyout .nb-sidenav-link-active) button img,
+            nav#sidenav ul li button.nb-sidenav-list-item:has(+.nb-sidenav-flyout .nb-sidenav-link-active) img {
+                filter: brightness(0) saturate(100%) invert(10%) sepia(41%) saturate(5408%) hue-rotate(250deg) brightness(118%) contrast(109%);
+            }
+            nav#sidenav ul li:has(+li .nb-sidenav-flyout .nb-sidenav-link-active) button,
+            nav#sidenav ul li button.nb-sidenav-list-item:has(+.nb-sidenav-flyout .nb-sidenav-link-active) {
+                filter: brightness(0) saturate(100%) invert(10%) sepia(41%) saturate(5408%) hue-rotate(250deg) brightness(118%) contrast(109%);
+            }
+            
+            /* Force gradient background for active items */
+            nav#sidenav ul li:has(.nb-sidenav-flyout .nb-sidenav-link-active) button.nb-sidenav-list-item,
+            nav#sidenav ul li button.nb-sidenav-list-item:has(+.nb-sidenav-flyout .nb-sidenav-link-active) {
+                background: white !important;
+                color: var(--tertiary-color) !important;
+            }
+            
+            /* Override the sidebar CSS to work with our layout */
+            body {
+                margin: 0;
+                padding: 0;
+                display: flex;
+                flex-direction: column;
+            }
+            
+            /* Content area adjustments */
+            #content {
+                min-height: 96vh !important;
+            }
+            
+            /* Ensure main content has proper spacing */
+            #main-content {
+                width: 100%;
+                max-width: none;
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+            
+            /* Header adjustments */
+            #header {
+                width: 100%;
+            }
+            
+            /* Fix container-fluid within content area */
+            #content .container-fluid {
+                max-width: none;
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+            
+            /* Fix tertiary color for white text elements */
+            .nav-link, 
+            .nav-tabs .nav-link,
+            header .nav-link {
+                color: var(--tertiary-color) !important;
+            }
+            
+            .nav-link:hover,
+            .nav-tabs .nav-link:hover,
+            header .nav-link:hover {
+                color: var(--primary-color) !important;
+            }
+            
+            .nav-link.active,
+            .nav-tabs .nav-link.active,
+            header .nav-link.active {
+                color: var(--primary-color) !important;
+                background-color: rgba(15, 95, 220, 0.1) !important;
+            }
+            
+            /* Responsive adjustments for sidebar */
+            @media (max-width: 768px) {
+                #content {
+                    margin-left: 0 !important;
+                }
+                
+                #sidebar {
+                    transform: translateX(-100%);
+                }
+                
+                #sidebar.show {
+                    transform: translateX(0);
+                }
+            }
+            
+            /* Additional branding customizations can be added here */
+            
+            /* Essential Sidebar Styles Only */
+            #sidebar {
+                width: var(--sidebar-width);
+                background: var(--hcl-gradient) !important;
+                min-height: 100vh;
+                position: fixed;
+                transition: width 0.3s ease;
+                z-index: 1000;
+                display: flex;
+                flex-direction: column;
+            }
+
+            #sidebar.collapsed {
+                width: var(--sidebar-collapsed-width);
+            }
+
+            /* Update content margin to account for sidebar */
+            #content {
+                margin-left: var(--sidebar-width) !important;
+                transition: margin-left 0.3s ease;
+            }
+
+            #content.expanded {
+                margin-left: calc(var(--sidebar-collapsed-width) + 6px) !important;
+            }
+
+            /* Sidebar specific nav styling */
+            #sidebar .nav-link {
+                color: rgba(255, 255, 255, 0.9) !important;
+                padding: 0.8rem 1rem;
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                transition: all 0.3s ease;
+            }
+
+            #sidebar .nav-link:hover {
+                background: rgba(255, 255, 255, 0.1) !important;
+                color: white !important;
+            }
+
+            #sidebar .nav-link.active {
+                background: rgba(255, 255, 255, 0.2) !important;
+                color: white !important;
+            }
+
+            /* Collapsed sidebar adjustments */
+            #sidebar.collapsed .nav-link .menu-text {
+                display: none;
+            }
+
+            #sidebar.collapsed .nav-link {
+                justify-content: center;
+                padding: 0.8rem;
+            }
+
+            /* Dropdown menu styling for sidebar */
+            #sidebar .nav-dropdown-menu {
+                background: rgba(0, 0, 0, 0.1);
+                list-style: none;
+                padding-left: 0;
+                margin: 0;
+            }
+
+            #sidebar .nav-dropdown-menu li a {
+                color: rgba(255, 255, 255, 0.8) !important;
+                padding: 0.6rem 1rem 0.6rem 3rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+            #sidebar .nav-dropdown-menu li a:hover {
+                background: rgba(255, 255, 255, 0.1) !important;
+                color: white !important;
+            }
+
+            /* Sidebar toggle and bottom elements */
+            .sidebar-bottom-nav {
+                position: absolute;
+                bottom: 60px;
+                left: 0;
+                width: 100%;
+                background: rgba(0, 0, 0, 0.1);
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .system-status {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                min-height: 60px;
+                padding: 1rem;
+                background: rgba(0, 0, 0, 0.2);
+                color: white;
+                display: flex;
+                align-items: center;
+            }
+
+            .logo-container {
+                padding: 1.5rem;
+                background: rgba(255, 255, 255, 0.1);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+        </style>
+    </head>
+    <body hx-headers='{"x-csrftoken": "{{ csrf_token }}"}'>
+        {% include 'sidebar.html' %}
+        <div id="content">
+            <div class="container-fluid">  
+                <div id="drawer">
+                    {% block drawer %}{% endblock drawer %}
+                </div>
+                <header id="header">
+                    <div class="banner-alert-area">
+                        {% include 'inc/header_banners.html' %}
+                        {% include 'inc/header_messages.html' %}
+                    </div>
+                    <div class="container-fluid mb-12 mt-16">
+                        <div class="row">
+                            <div id="page-title" class="col-4">
+                                {% with copy_title=False %}
+                                    {% block page_title %}{% include "inc/page_title.html" with title=title_block_content copy_title=copy_title %}{% endblock %}
+                                {% endwith %}
+                            </div>
+                            {% include 'inc/header.html' %}
+                            <div class="col-12">
+                                {% block breadcrumbs_wrapper %}
+                                    {% block breadcrumbs %}{% endblock breadcrumbs %}
+                                {% endblock breadcrumbs_wrapper %}
+                            </div>
+                        </div>
+                    </div>
+                    {% block header %}{% endblock header %}
+                </header>
+                <main class="container-fluid wrapper" id="main-content" tabindex="-1">
+                    {% block content %}{% endblock content %}
+                </main>
+                {% if request.user.is_authenticated %}
+                    {% if "BANNER_BOTTOM"|settings_or_config %}
+                        <div class="alert alert-info text-center nb-banner-bottom" role="alert">
+                            {{ "BANNER_BOTTOM"|settings_or_config|render_markdown }}
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        {% include 'inc/footer.html' %}
+        {% include 'inc/javascript.html' %}
+        {% block javascript %}
+        
+        <!-- Additional JavaScript for sidebar integration -->
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    // Ensure content area responds to sidebar toggle
+                    const sidebar = document.getElementById('sidebar');
+                    const content = document.getElementById('content');
+                    
+                    if (sidebar && content) {
+                        // Listen for sidebar toggle events
+                        const observer = new MutationObserver(function(mutations) {
+                            mutations.forEach(function(mutation) {
+                                if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+                                    if (sidebar.classList.contains('collapsed')) {
+                                        content.classList.add('expanded');
+                                    } else {
+                                        content.classList.remove('expanded');
+                                    }
+                                }
+                            });
+                        });
+                        
+                        observer.observe(sidebar, {
+                            attributes: true,
+                            attributeFilter: ['class']
+                        });
+                        
+                        // Also handle the toggle button click directly
+                        const toggleButton = document.getElementById('toggleSidebar');
+                        if (toggleButton) {
+                            toggleButton.addEventListener('click', function(e) {
+                                // The sidebar script will handle the toggle, we just need to sync
+                                setTimeout(function() {
+                                    if (sidebar.classList.contains('collapsed')) {
+                                        content.classList.add('expanded');
+                                    } else {
+                                        content.classList.remove('expanded');
+                                    }
+                                }, 50);
+                            });
+                        }
+                    }
+                });
+
+                // Additional dropdown fix for header dropdowns
+                function ensureDropdownFunctionality() {
+                    const headerDropdowns = document.querySelectorAll('#header .dropdown');
+                    
+                    headerDropdowns.forEach(dropdown => {
+                        const button = dropdown.querySelector('.dropdown-toggle');
+                        const menu = dropdown.querySelector('.dropdown-menu');
+                        
+                        if (button && menu) {
+                            // Remove any existing event listeners by cloning
+                            const newButton = button.cloneNode(true);
+                            button.parentNode.replaceChild(newButton, button);
+                            
+                            // Add fresh event listener
+                            newButton.addEventListener('click', function(e) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                
+                                const isExpanded = newButton.getAttribute('aria-expanded') === 'true';
+                                
+                                // Close all other dropdowns
+                                document.querySelectorAll('.dropdown-menu.show').forEach(openMenu => {
+                                    if (openMenu !== menu) {
+                                        openMenu.classList.remove('show');
+                                        const openButton = openMenu.parentElement.querySelector('.dropdown-toggle');
+                                        if (openButton) {
+                                            openButton.setAttribute('aria-expanded', 'false');
+                                        }
+                                    }
+                                });
+                                
+                                // Toggle current dropdown
+                                if (isExpanded) {
+                                    menu.classList.remove('show');
+                                    newButton.setAttribute('aria-expanded', 'false');
+                                } else {
+                                    menu.classList.add('show');
+                                    newButton.setAttribute('aria-expanded', 'true');
+                                }
+                            });
+                        }
+                    });
+                    
+                    // Close dropdowns when clicking outside
+                    document.addEventListener('click', function(e) {
+                        if (!e.target.closest('.dropdown')) {
+                            document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+                                menu.classList.remove('show');
+                                const button = menu.parentElement.querySelector('.dropdown-toggle');
+                                if (button) {
+                                    button.setAttribute('aria-expanded', 'false');
+                                }
+                            });
+                        }
+                    });
+                }
+                
+                // Run after a short delay to ensure all elements are loaded
+                setTimeout(ensureDropdownFunctionality, 100);
+
+                // Sidebar JavaScript - Bootstrap is already loaded by Nautobot
+                function initializeSidebar() {
+                    setupSidebar();
+                }
+                
+                // Initialize sidebar after DOM is ready
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', initializeSidebar);
+                } else {
+                    initializeSidebar();
+                }
+
+                function setupSidebar() {
+                    const toggleSidebar = document.getElementById('toggleSidebar');
+                    const sidebar = document.getElementById('sidebar');
+                    const content = document.getElementById('content');
+
+                    // Handle sidebar toggle
+                    if (toggleSidebar && sidebar && content) {
+                        toggleSidebar.addEventListener('click', function (e) {
+                            e.preventDefault();
+                            sidebar.classList.toggle('collapsed');
+                            content.classList.toggle('expanded');
+                        });
+                    }
+
+                    // Initialize Bootstrap collapse elements (Nautobot's Bootstrap handles the rest)
+                    document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(element => {
+                        const targetId = element.getAttribute('data-bs-target');
+                        const target = document.querySelector(targetId);
+                        if (target && typeof bootstrap !== 'undefined' && bootstrap.Collapse) {
+                            new bootstrap.Collapse(target, { toggle: false });
+                        }
+                    });
+                }
+            
+            </script>
+        {% endblock %}
+    </body>
+</html>

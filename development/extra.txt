@@ -1,0 +1,5 @@
+docker cp /home/admin1/nautobotv3/development/admin_base.html development-nautobot-1:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/admin/base.html
+
+docker cp /home/admin1/nautobotv3/development/admin_index.html development-nautobot-1:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/admin/index.html
+
+docker cp /home/admin1/nautobotv3/development/core_templates_sidebar.html development-nautobot-1:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/sidebar.html

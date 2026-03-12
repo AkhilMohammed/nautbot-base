@@ -1,0 +1,144 @@
+{% extends 'base_custom.html' %}
+{% load helpers %}
+{% load registry %}
+{% load ui_framework %}
+
+{% block breadcrumbs_wrapper %}{% render_breadcrumbs %}{% endblock %}
+
+{% block header %}
+{{ block.super }}
+{% if new_release %}
+{# new_release is set only if the current user is a superuser or staff member #}
+<div class="alert alert-info text-center" role="alert">
+    <span class="mdi mdi-information-outline"></span>
+    A new release is available: <a href="{{ new_release.url }}">AI Force NetOps Platform v{{ new_release.version }}</a>
+    |
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_styles %}
+<style>
+    :root {
+        --primary-color: #0f5fdc;
+        --secondary-color: #5f1ebe;
+        --tertiary-color: #341687;
+        --hcl-gradient: linear-gradient(87deg, #341687 -75.07%, #5f1ebe 19.28%, #0f5fdc 115.45%);
+    }
+
+    .ai-force-header {
+        background: var(--hcl-gradient);
+        color: white;
+        padding: 2rem;
+        border-radius: 0.5rem;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .feature-highlight {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-left: 4px solid var(--primary-color);
+        padding: 1rem;
+        margin: 1rem 0;
+        border-radius: 0.25rem;
+    }
+
+    .ai-icon {
+        color: var(--primary-color);
+        font-size: 1.2rem;
+        margin-right: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- AI Force Platform Header -->
+<div class="ai-force-header">
+    <h2><i class="mdi mdi-robot"></i> AI Force NetOps Platform</h2>
+    <p class="mb-0">Intelligent Network Operations powered by Artificial Intelligence</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <strong><i class="mdi mdi-information-outline"></i> About AI Force NetOps Platform</strong>
+            </div>
+            <div class="card-body">
+                <p>
+                    <strong>AI Force NetOps Platform</strong> is an innovative AI-powered network operations solution
+                    developed by
+                    <a href="https://www.hcltech.com/" target="_blank">HCLtech</a>.
+                    This platform serves as your comprehensive <strong>Single Source of Truth (SSOT)</strong> and
+                    <strong>Network Automation Platform</strong> enhanced with artificial intelligence capabilities.
+                </p>
+
+                <div class="feature-highlight">
+                    <h6><i class="mdi mdi-brain ai-icon"></i>AI-Enhanced Network Operations</h6>
+                    <p class="mb-0">Leverage machine learning and AI to predict network issues, optimize configurations,
+                        and automate complex network tasks with intelligent decision-making.</p>
+                </div>
+
+                <div class="feature-highlight">
+                    <h6><i class="mdi mdi-database ai-icon"></i>Single Source of Truth</h6>
+                    <p class="mb-0">Maintain accurate, real-time network inventory and configuration data as the
+                        authoritative source for all network operations and automation workflows.</p>
+                </div>
+
+                <div class="feature-highlight">
+                    <h6><i class="mdi mdi-cog-outline ai-icon"></i>Intelligent Automation</h6>
+                    <p class="mb-0">Deploy AI-driven automation that learns from your network patterns and adapts to
+                        optimize performance, security, and reliability.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <strong><i class="mdi mdi-headset"></i> Support & Services</strong>
+            </div>
+            <table class="table table-hover card-body attr-table">
+                <tr>
+                    <td colspan="2">
+                        <div class="mt-2">
+                            <h6><i class="mdi mdi-domain"></i> HCLtech Services</h6>
+                            {% if not support_expiration_date %}
+                            <p class="small mb-2">To inquire about AI Force NetOps Platform support and services, please
+                                contact HCLtech:</p>
+                            <p class="small mb-1"><strong>Email:</strong> <a
+                                    href="mailto:support@hcltech.com">support@hcltech.com</a></p>
+                            <p class="small mb-0"><strong>Web:</strong> <a href="https://www.hcltech.com/contact"
+                                    target="_blank">HCLtech Contact</a></p>
+                            {% else %}
+                            <p class="small mb-2">For questions about your AI Force NetOps Platform support contract:
+                            </p>
+                            <p class="small mb-1"><strong>Email:</strong> <a
+                                    href="mailto:support@hcltech.com">support@hcltech.com</a></p>
+                            <p class="small mb-0"><strong>Web:</strong> <a href="https://www.hcltech.com/contact"
+                                    target="_blank">HCLtech Contact</a></p>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- AI Capabilities Card -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <strong><i class="mdi mdi-robot-excited"></i> AI Capabilities</strong>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="mdi mdi-check-circle text-success"></i> Predictive Analytics</li>
+                    <li><i class="mdi mdi-check-circle text-success"></i> Anomaly Detection</li>
+                    <li><i class="mdi mdi-check-circle text-success"></i> Intelligent Configuration</li>
+                    <li><i class="mdi mdi-check-circle text-success"></i> Automated Remediation</li>
+                    <li><i class="mdi mdi-check-circle text-success"></i> Performance Optimization</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

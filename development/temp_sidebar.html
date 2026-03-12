@@ -1,0 +1,1046 @@
+{% load static %}
+{% load helpers %}
+
+<!-- Sidebar CSS -->
+<style>
+    :root {
+        --sidebar-width: 250px;
+        --sidebar-collapsed-width: 80px;
+        --primary-color: #4080f5;
+        --secondary-color: #572ac2;
+        --hcl-gradient: linear-gradient(304deg, var(--secondary-color), var(--primary-color));
+        --hcl-gradient2: linear-gradient(304deg, var(--secondary-color), var(--primary-color));
+    }
+
+    #sidebar {
+        width: var(--sidebar-width);
+        background: var(--hcl-gradient2);
+        min-height: 100vh;
+        position: fixed;
+        transition: width 0.3s ease;
+        z-index: 1000;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+
+    }
+
+    @media (min-width: 1400px) {
+        #sidebar {
+            max-width: 250px;
+            font-size: small;
+        }
+    }
+
+    #sidebar.collapsed {
+        width: var(--sidebar-collapsed-width);
+    }
+
+    #sidebar.collapsed .logo-container img {
+        width: 40px;
+        height: 20px;
+    }
+
+    #content {
+        margin-left: calc(var(--sidebar-width));
+    }
+
+    #content.expanded {
+        margin-left: calc(var(--sidebar-collapsed-width) + 6px);
+    }
+
+    .logo-container {
+        padding: 25px;
+        background: rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .logo-text {
+        color: white;
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+
+    .nav-link {
+        color: rgba(255, 255, 255);
+        padding: 0.8rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        text-decoration: none;
+        max-width: var(--sidebar-width);
+        transition: all 0.3s ease; /* Add transition for smooth color changes */
+    }
+
+    .nav-link:hover {
+        color: white;
+        background: rgba(255, 255, 255, 0.1);
+        text-decoration: none;
+    }
+
+    .nav-link.active {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+    .nav-link i {
+        font-size: 1.2rem;
+        min-width: 24px;
+    }
+
+    .nav-wrapper {
+        flex: 1;
+        overflow-y: auto;
+        padding-bottom: 140px;
+        height: calc(100vh - 200px);
+        /* Increased space for bottom elements */
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+        margin-bottom: 60px;
+        /* Space for bottom elements */
+    }
+
+    .nav-wrapper::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .nav-wrapper::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .nav-wrapper::-webkit-scrollbar-thumb {
+        background-color: rgba(255, 255, 255, 0.3);
+        border-radius: 3px;
+    }
+
+    .menu-text {
+        white-space: nowrap;
+        overflow: hidden;
+        color: white;
+    }
+
+    /* Only hide menu text when sidebar is collapsed, not when dropdowns are collapsed */
+    #sidebar.collapsed .nav-link .menu-text {
+        display: none;
+    }
+
+    /* Hide text in collapsed nested submenus too */
+    #sidebar.collapsed .submenu .nav-link span {
+        display: none;
+    }
+
+    .collapsed .logo-text {
+        display: none;
+    }
+
+    /* Ensure dropdown menu text is always visible when sidebar is expanded */
+    .nav-dropdown-menu .menu-text {
+        display: inline-block !important;
+    }
+
+    /* Show text in dropdown menus when collapsed sidebar is hovered */
+    #sidebar.collapsed .nav-dropdown-menu .menu-text,
+    #sidebar.collapsed .submenu .nav-link span {
+        display: inline-block !important;
+    }
+
+    /* Current Navigation-style Toggle */
+    .sidebar-toggle {
+        text-decoration: none;
+        color: rgba(255, 255, 255, 0.8) !important;
+    }
+
+    .sidebar-toggle:hover {
+        text-decoration: none;
+        color: white !important;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-toggle:active {
+        color: white !important;
+    }
+
+    .sidebar-toggle:focus {
+        color: white !important;
+    }
+
+    #sidebar.collapsed .sidebar-toggle .menu-text {
+        display: none;
+    }
+
+    #sidebar.collapsed .sidebar-toggle i {
+        transform: rotate(180deg);
+    }
+
+    /* ===================== */
+    /* Nested Submenu Styles */
+    /* ===================== */
+
+    /* General nested submenu */
+    .submenu {
+        padding-left: 0;
+        margin-left: 0;
+        background: rgba(255, 255, 255, 0.05); /* subtle background for nested */
+        border-left: 2px solid rgba(255, 255, 255, 0.1); /* visual separation */
+    }
+
+    /* Links inside submenu */
+    .submenu .nav-link {
+        padding: 0.6rem 1rem 0.6rem 2.5rem; /* indent */
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.85);
+    }
+
+    .submenu .nav-link:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+    }
+
+    /* Nested submenu within submenu (e.g., AWS → VPC Catalog) */
+    .submenu .submenu {
+        background: rgba(255, 255, 255, 0.02);
+        border-left: 2px solid rgba(255, 255, 255, 0.05);
+        margin-left: 0.5rem;
+    }
+
+    .submenu .submenu .nav-link {
+        padding-left: 3.5rem; /* deeper indent for 2nd level */
+        font-size: 0.85rem;
+    }
+
+    /* Chevron toggle icon rotation */
+    .nav-link .toggle-icon {
+        margin-left: auto;
+        transition: transform 0.3s ease;
+        font-size: 0.8rem;
+    }
+
+    .nav-link[aria-expanded="true"] .toggle-icon {
+        transform: rotate(90deg);
+    }
+
+    /* Active link highlighting */
+    .submenu .nav-link.active {
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+    }
+
+
+    /* OLD BUTTON-STYLE TOGGLE (Commented for future use) */
+    /*
+    #toggleSidebar {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        padding: 0.5rem;
+        cursor: pointer;
+        border-radius: 4px;
+        width: 100%;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        margin-bottom: 0.5rem;
+    }
+
+    #toggleSidebar.collapsed {
+        background: rgba(255, 255, 255);
+        color: black;
+        border: none;
+        padding: 0.5rem;
+        cursor: pointer;
+        border-radius: 4px;
+        width: 100%;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        margin-bottom: 0.5rem;
+    }
+
+    #toggleSidebar:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    #sidebar.collapsed #toggleSidebar:hover {
+        background: var(--secondary-color);
+    }
+
+    #sidebar.collapsed #toggleSidebar {
+        width: 100%;
+    }
+    */
+
+    #sidebar.collapsed .nav-link {
+        justify-content: center;
+        padding: 0.8rem;
+    }
+
+    #sidebar.collapsed .nav-link i {
+        margin: 0;
+        font-size: 1.2rem;
+    }
+
+    #sidebar.collapsed .nav-dropdown-menu {
+        position: absolute;
+        left: 100%;
+        top: 0;
+        width: 250px;
+        background: var(--primary-color);
+        border-radius: 0 4px 4px 0;
+        box-shadow: 4px 0 5px rgba(0, 0, 0, 0.1);
+        display: none;
+        transition: top 0.2s ease, opacity 0.2s ease;
+        z-index: 1001;
+        opacity: 0;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+
+    #sidebar.collapsed .nav-dropdown-menu.show {
+        display: block;
+        opacity: 1;
+    }
+
+    /* Nested submenus in collapsed sidebar */
+    #sidebar.collapsed .submenu {
+        position: relative;
+        background: rgba(0, 0, 0, 0.2);
+        border-left: none;
+        margin-left: 0;
+    }
+
+    #sidebar.collapsed .submenu .submenu {
+        position: relative;
+        left: 0;
+        width: 100%;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    #sidebar.collapsed .nav-dropdown-menu li a {
+        color: rgba(255, 255, 255, 0.8);
+        padding: 0.5rem 1rem;
+        display: block;
+        transition: all 0.2s ease;
+    }
+
+    #sidebar.collapsed .nav-dropdown-menu li a:hover {
+        color: white;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-dropdown-menu {
+        list-style: none;
+        padding-left: 0;
+        margin-left: 0;
+        background: rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        margin-bottom: 0;
+        width: 100%;
+    }
+
+    .nav-dropdown-menu li {
+        margin: 0;
+    }
+
+    .nav-dropdown-menu li a {
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        padding: 0.8rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        white-space: nowrap;
+        padding-left: 3.5rem;
+    }
+
+    .nav-dropdown-menu li a:hover {
+        color: white;
+        background: rgba(255, 255, 255, 0.1);
+        text-decoration: none;
+    }
+
+    .nav-dropdown-menu .divider {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.1);
+        margin: 0.5rem 0;
+    }
+
+    .nav-dropdown-menu.collapsing {
+        transition: height 0.3s ease;
+    }
+
+    .nav-link[data-bs-toggle="collapse"] {
+        position: relative;
+    }
+
+    .nav-link[data-bs-toggle="collapse"]::after {
+        content: '\F282';
+        font-family: bootstrap-icons;
+        position: absolute;
+        right: 1rem;
+        transition: transform 0.3s ease;
+        color: rgba(255, 255, 255, 0.8); /* Default icon color */
+    }
+
+    .nav-link[data-bs-toggle="collapse"][aria-expanded="true"] {
+        background: rgba(255, 255, 255, 0.1);
+        color: white !important;
+    }
+
+    .nav-link[data-bs-toggle="collapse"][aria-expanded="true"]::after {
+        color: var(--primary-color); /* Blue color for active dropdown icon */
+        transform: rotate(180deg); /* Rotate icon when expanded */
+    }
+
+    /* Remove any lingering hover effects */
+    .nav-link[data-bs-toggle="collapse"]:not([aria-expanded="true"]):not(:hover) {
+        color: rgba(255, 255, 255) !important;
+        background: transparent;
+    }
+
+    .nav-link[data-bs-toggle="collapse"]:not([aria-expanded="true"]):not(:hover)::after {
+        color: rgba(255, 255, 255, 0.8);
+        transform: rotate(0deg);
+    }
+
+    /* Ensure hover state is clean */
+    .nav-link[data-bs-toggle="collapse"]:hover {
+        color: white !important;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-link[data-bs-toggle="collapse"]:hover::after {
+        color: white;
+    }
+
+    #sidebar.collapsed .nav-dropdown-menu li a {
+        padding: 0.8rem 1rem;
+        padding-left: 1rem !important; /* Override the deep indentation in collapsed mode */
+    }
+
+    #sidebar.collapsed .nav-dropdown-menu li a .menu-text {
+        display: inline-block;
+    }
+
+    /* Ensure proper styling for nested items in collapsed sidebar */
+    #sidebar.collapsed .submenu .nav-link {
+        padding-left: 1.5rem !important;
+        font-size: 0.9rem;
+    }
+
+    #sidebar.collapsed .submenu .submenu .nav-link {
+        padding-left: 2rem !important;
+        font-size: 0.85rem;
+    }
+
+    /* Make sure icons are visible in collapsed nested menus */
+    #sidebar.collapsed .submenu .nav-link i {
+        display: inline-block;
+        min-width: 20px;
+        margin-right: 0.5rem;
+    }
+
+    /* Fix for dropdown arrow rotation */
+    .nav-link[data-bs-toggle="collapse"][aria-expanded="true"]::after {
+        transform: rotate(180deg);
+    }
+
+    #sidebar.collapsed #toggleSidebar i {
+        transform: rotate(180deg);
+    }
+
+    #toggleSidebar i {
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar-bottom-nav {
+        position: absolute;
+        bottom: 60px;
+        left: 0;
+        width: 100%;
+        color: white;
+        background: rgba(0, 0, 0, 0.1);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        z-index: 1001;
+        backdrop-filter: blur(10px);
+    }
+
+    .collapsed .sidebar-bottom-nav {
+        width: var(--sidebar-collapsed-width);
+    }
+
+    .system-status {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        min-height: 60px;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.2);
+        color: white;
+        z-index: 1001;
+        display: flex;
+        align-items: center;
+    }
+
+    .collapsed .system-status {
+        width: var(--sidebar-collapsed-width);
+    }
+
+    .system-dot {
+        padding: 1px;
+    }
+</style>
+
+<!-- Sidebar -->
+<div id="sidebar">
+    <div class="logo-container">
+        <div class="d-flex align-items-center">
+            <a href="/">
+                <img src="{% custom_branding_or_static 'logo' 'img/HCLWhiteLogo.png' %}" alt="HCLTech" height="auto"
+                    width="200" class="me-2">
+            </a>
+        </div>
+        <!-- <button id="toggleSidebar" class="d-flex align-items-center">
+            <i class="bi bi-arrow-left-circle"></i>
+        </button> -->
+    </div>
+
+    <nav class="mt-4 nav-wrapper">
+        <div class="nav flex-column">
+            <a href="{% url 'home' %}"
+                class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                <i class="bi bi-house-door"></i>
+                <span class="menu-text">HOME</span>
+            </a>
+
+            <!-- Dashboard Dropdown -->
+            {% if perms.dashboard_plugin.view_networkcatalog %}
+            <a href="#" class="nav-link" data-bs-toggle="collapse" data-bs-target="#dashboardDropdown"
+                aria-expanded="false">
+                <i class="bi bi-speedometer2"></i>
+                <span class="menu-text">Dashboard</span>
+            </a>
+            <ul class="collapse nav-dropdown-menu" id="dashboardDropdown">
+                <!-- <li>
+                    <a href="{% url 'nw_catalog' %}">
+                        <i class="bi bi-collection"></i>
+                        <span class="menu-text">NW Health</span>
+                    </a>
+                </li> -->
+                {% endif %}
+                {% if perms.dashboard_plugin.view_ciodashboard %}
+                <li>
+                    <a href="{% url 'cio_view' %}">
+                        <i class="bi bi-people"></i>
+                        <span class="menu-text">CIO/CTO View</span>
+                    </a>
+                </li>
+                {% endif %}
+                {% if perms.dashboard_plugin.view_sotview %}
+                <li>
+                    <a href="{% url 'cio_view' %}">
+                        <i class="bi bi-database"></i>
+                        <span class="menu-text">Observability</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'cio_view' %}">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <span class="menu-text">Reports</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'plugins:dashboard_plugin:metrics_dashboard' %}">
+                        <i class="bi bi-graph-up"></i>
+                        <span class="menu-text">Metrics</span>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+            
+            <!-- Work Flow Builder -->
+            <a href="{% url 'plugins:code_engine:list_flows' %}"
+                class="nav-link {% if request.resolver_match.namespace == 'plugins:code_engine' %}active{% endif %}">
+                <i class="bi bi-gear-fill"></i>
+                <span class="menu-text">Workflow Builder</span>
+            </a>
+
+            {% if perms.dashboard_plugin.view_networkcatalog %}
+            <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#networkCatalogSubmenu" aria-expanded="false" aria-controls="networkCatalogSubmenu">
+                <i class="bi bi-diagram-3"></i>
+                <span class="menu-text">Network Catalog</span>
+            </a>
+            <div id="networkCatalogSubmenu" class="collapse nav-dropdown-menu">
+                <ul class="nav flex-column submenu">
+
+                    <!-- Private Section -->
+                    <li class="nav-item">
+                        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#networkPrivateSubmenu" aria-expanded="false" aria-controls="networkPrivateSubmenu">
+                            <i class="bi bi-lock-fill"></i>
+                            <span class="menu-text">Private</span>
+                        </a>
+                        <div id="networkPrivateSubmenu" class="collapse submenu">
+                            <ul class="nav flex-column">
+                                <li>
+                                    <a href="{% url 'plugins:naas:cisco_detailed' %}" class="nav-link">
+                                        <i class="bi bi-hdd-network"></i>
+                                        <span class="menu-text">CISCO</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{% url 'plugins:naas:arista_detailed' %}" class="nav-link">
+                                        <i class="bi bi-server"></i>
+                                        <span class="menu-text">ARISTA</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{% url 'plugins:naas:hpe_detailed' %}" class="nav-link">
+                                        <i class="bi bi-hdd-fill"></i>
+                                        <span class="menu-text">HPE</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{% url 'plugins:naas:juniper_detailed' %}" class="nav-link">
+                                        <i class="bi bi-pci-card-network"></i>
+                                        <span class="menu-text">JUNIPER</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{% url 'plugins:naas:f5_detailed' %}" class="nav-link">
+                                        <i class="bi bi-cloudy-fill"></i>
+                                        <span class="menu-text">F5</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <!-- Public Section -->
+                    <li class="nav-item">
+                        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#networkPublicSubmenu" aria-expanded="false" aria-controls="networkPublicSubmenu">
+                            <i class="bi bi-globe2"></i>
+                            <span class="menu-text">Public</span>
+                        </a>
+                        <div id="networkPublicSubmenu" class="collapse submenu">
+                            <ul class="nav flex-column">
+
+                                <!-- AWS -->
+                                <li class="nav-item">
+                                    <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#networkAwsSubmenu" aria-expanded="false" aria-controls="networkAwsSubmenu">
+                                        <i class="bi bi-amazon"></i>
+                                        <span class="menu-text">AWS</span>
+                                    </a>
+                                    <div id="networkAwsSubmenu" class="collapse submenu">
+                                        <ul class="nav flex-column">
+                                            <li>
+                                                <a class="nav-link" href="{% url 'plugins:nautobot_vpc_catalog:vpc_catalog' %}">
+                                                    <i class="bi bi-diagram-2-fill"></i>
+                                                    <span class="menu-text">VPC Catalog</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+
+                                <!-- Azure -->
+                                <li class="nav-item">
+                                    <a class="nav-link" href="#">
+                                        <i class="bi bi-windows"></i>
+                                        <span class="menu-text">Azure</span>
+                                    </a>
+                                </li>
+
+                            </ul>
+                        </div>
+                    </li>
+
+                </ul>
+            </div>
+            {% endif %}
+            {% if perms.dashboard_plugin.view_digitaltwin %}
+            <a href="{% url 'sot_view' %}"
+                class="nav-link {% if request.resolver_match.url_name == 'sot_view' %}active{% endif %}">
+                <i class="bi bi bi-database"></i>
+                <span class="menu-text">SOT View</span>
+            </a>
+            {% endif %}
+            {% if perms.dashboard_plugin.view_digitaltwin %}
+            <a href="{% url 'digital_twin' %}"
+                class="nav-link {% if request.resolver_match.url_name == 'digital_twin' %}active{% endif %}">
+                <i class="bi bi-box"></i>
+                <span class="menu-text">DIGITAL TWIN</span>
+            </a>
+            {% endif %}
+            {% if perms.dashboard_plugin.view_genai %}
+            <a href="#" class="nav-link" data-bs-toggle="collapse" data-bs-target="#genaiDropdown"
+                aria-expanded="false">
+                <i class="bi bi-book"></i>
+                <span class="menu-text">Gen AI</span>
+            </a>
+            <ul class="collapse nav-dropdown-menu" id="genaiDropdown">
+                <li>
+                    <a href="{% url 'genai' %}" class="nav-link">
+                        <i class="bi bi-stars"></i>
+                        <span class="menu-text">Packet Buddy</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'genai_simulation' %}" class="nav-link">
+                        <i class="bi bi-stars"></i>
+                        <span class="menu-text">AI Assistant</span>
+                    </a>
+                </li>
+            </ul>
+            {% endif %}
+            {% if perms.dashboard_plugin.view_integration %}
+            <a href="{% url 'integration' %}"
+                class="nav-link {% if request.resolver_match.url_name == 'integration' %}active{% endif %}">
+                <i class="bi bi-diagram-3"></i>
+                <span class="menu-text">INTEGRATION</span>
+            </a>
+            {% endif %}
+            {% if perms.dashboard_plugin.view_cricuit %}
+            <a href="{% url 'plugins:nautobot_circuit_telemetry:dashboard' %}"
+                class="nav-link {% if request.resolver_match.url_name == 'circuit-telemetry' %}active{% endif %}">
+                <i class="bi bi-cpu"></i>
+                <span class="menu-text">Circuit Telemetry</span>
+            </a>
+            {% endif %}
+            {% if perms.dashboard_plugin.view_digitaltwin %}
+            <!-- Inventory -->
+            <a href="{% url 'plugins:nautobot_inventory:discovery_home' %}"
+                class="nav-link {% if request.resolver_match.namespace == 'plugins:nautobot_inventory' %}active{% endif %}">
+                <i class="bi bi-search"></i>
+                <span class="menu-text">INVENTORY</span>
+            </a>
+            {% endif %}
+
+            <!-- Site Onboarding -->
+            <a href="#" class="nav-link" data-bs-toggle="collapse" data-bs-target="#siteOnboardingDropdown"
+                aria-expanded="false">
+                <i class="bi bi-building-add"></i>
+                <span class="menu-text">Site Onboarding</span>
+            </a>
+            <ul class="collapse nav-dropdown-menu" id="siteOnboardingDropdown">
+                <li>
+                    <a href="{% url 'plugins:nautobot_site_onboarding:site_onboarding' %}">
+                        <i class="bi bi-plus-circle"></i>
+                        <span class="menu-text">New Site Onboarding</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'plugins:nautobot_site_onboarding:project_list' %}">
+                        <i class="bi bi-list-task"></i>
+                        <span class="menu-text">Onboarding Projects</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'plugins:nautobot_site_onboarding:tier_list' %}">
+                        <i class="bi bi-layers"></i>
+                        <span class="menu-text">Workflow Tiers</span>
+                    </a>
+                </li>
+            </ul>
+            {% if perms.dashboard_plugin.view_digitaltwin %}
+            <!-- Engineer Console with Dropdown -->
+            <a href="#" class="nav-link" data-bs-toggle="collapse" data-bs-target="#engineerConsoleDropdown"
+                aria-expanded="false">
+                <i class="bi bi-book"></i>
+                <span class="menu-text">Engineer Console</span>
+            </a>
+            <ul class="collapse nav-dropdown-menu" id="engineerConsoleDropdown">
+                <li>
+                    <a href="{% url 'plugins:engineer_console:engineer_console' %}">
+                        <i class="bi bi-terminal"></i>
+                        <span class="menu-text">Main Console</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'plugins:nautobot_device_console:console_home' %}">
+                        <i class="mdi mdi-console"></i>
+                        <span class="menu-text">Device Console</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'plugins:engineer_console:useful_links' %}">
+                        <i class="bi bi-link-45deg"></i>
+                        <span class="menu-text">Useful Links</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'plugins:engineer_console:docs_dashboard' %}">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <span class="menu-text">Documentation</span>
+                    </a>
+                </li>
+            </ul>
+            {% endif %}
+            {% if perms.dashboard_plugin.view_digitaltwin %}
+            <a href="#" class="nav-link" data-bs-toggle="collapse" data-bs-target="#adminDropdown"
+                aria-expanded="false">
+                <i class="bi bi-person-circle"></i>
+                <span class="menu-text">Admin</span>
+            </a>
+            <ul class="collapse nav-dropdown-menu" id="adminDropdown">
+                <li>
+                    <a href="{% url 'about' %}">
+                        <i class="bi bi-info-circle"></i>
+                        <span class="menu-text">About</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'user:profile' %}">
+                        <i class="bi bi-person-square"></i>
+                        <span class="menu-text">Profile</span>
+                    </a>
+                </li>
+                {% if request.user.is_staff %}
+                <li>
+                    <a href="{% url 'worker_status' %}">
+                        <i class="bi bi-hdd-network"></i>
+                        <span class="menu-text">Worker Status</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'admin:index' %}">
+                        <i class="bi bi-gear-fill"></i>
+                        <span class="menu-text">Admin</span>
+                    </a>
+                </li>
+                {% endif %}
+                <li class="divider"></li>
+                <li>
+                    <a href="{% url 'logout' %}">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span class="menu-text">Log out</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        {% endif %}
+    </nav>
+
+    <!-- Collapse Sidebar Option - Positioned at bottom -->
+    <div class="sidebar-bottom-nav">
+        <a href="#" class="nav-link sidebar-toggle" id="toggleSidebar">
+            <i class="bi bi-arrow-left-square"></i>
+            <span class="menu-text">Collapse Sidebar</span>
+        </a>
+    </div>
+
+    <div class="system-status">
+        <i class="bi bi-circle-fill text-success system-dot"></i>
+        <span class="menu-text ms-2">System Online</span>
+    </div>
+</div>
+
+<!-- Sidebar JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const toggleSidebar = document.getElementById('toggleSidebar');
+    const sidebar = document.getElementById('sidebar');
+    const content = document.getElementById('content');
+    const navWrapper = document.querySelector('.nav-wrapper');
+
+    // Function to position dropdown menu
+    function positionDropdownMenu(dropdown) {
+        if (!sidebar.classList.contains('collapsed')) return;
+        
+        const trigger = dropdown.previousElementSibling;
+        if (!trigger) return;
+
+        const triggerRect = trigger.getBoundingClientRect();
+        const sidebarRect = sidebar.getBoundingClientRect();
+        
+        dropdown.style.top = (triggerRect.top - sidebarRect.top) + 'px';
+    }
+
+    // Handle dropdown clicks
+    function handleDropdownClick(e) {
+        const toggleEl = e.target.closest('[data-bs-toggle="collapse"]');
+        if (!toggleEl) return;
+
+        const rect = toggleEl.getBoundingClientRect();
+        const isClickNearArrow = (rect.right - e.clientX) < 30;
+
+        if (isClickNearArrow) {
+            return;
+        }
+
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    navWrapper.addEventListener('click', handleDropdownClick);
+
+    // Setup hover behavior for dropdowns
+    function setupDropdownHover() {
+        document.querySelectorAll('.nav-dropdown-menu').forEach(dropdown => {
+            if (!dropdown) return;
+            const link = dropdown.previousElementSibling;
+            if (!link) return;
+
+            // Clear existing event listeners
+            const newLink = link.cloneNode(true);
+            link.parentNode.replaceChild(newLink, link);
+            
+            const newDropdown = dropdown.cloneNode(true);
+            dropdown.parentNode.replaceChild(newDropdown, dropdown);
+            
+            // Re-initialize bootstrap collapse
+            new bootstrap.Collapse(newDropdown, { toggle: false });
+
+            newLink.addEventListener('mouseenter', () => {
+                if (sidebar.classList.contains('collapsed')) {
+                    const bsCollapse = bootstrap.Collapse.getInstance(newDropdown);
+                    if (bsCollapse) bsCollapse.show();
+                    positionDropdownMenu(newDropdown);
+                }
+            });
+
+            // Enhanced mouse leave handling for nested menus
+            const handleMouseLeave = (e) => {
+                if (!sidebar.classList.contains('collapsed')) return;
+                
+                const relatedTarget = e.relatedTarget;
+                
+                // Don't close if moving to dropdown or any nested element
+                if (relatedTarget && (
+                    newDropdown.contains(relatedTarget) ||
+                    newLink.contains(relatedTarget) ||
+                    relatedTarget.closest('.nav-dropdown-menu') === newDropdown ||
+                    relatedTarget.closest('.submenu')
+                )) {
+                    return;
+                }
+                
+                setTimeout(() => {
+                    // Double check if mouse is still not over the menu area
+                    if (!newDropdown.matches(':hover') && !newLink.matches(':hover')) {
+                        const bsCollapse = bootstrap.Collapse.getInstance(newDropdown);
+                        if (bsCollapse) bsCollapse.hide();
+                    }
+                }, 150);
+            };
+
+            newLink.addEventListener('mouseleave', handleMouseLeave);
+            newDropdown.addEventListener('mouseleave', handleMouseLeave);
+
+            // Setup nested submenu hover behavior
+            setupNestedSubmenuHover(newDropdown);
+        });
+    }
+
+    // Handle nested submenu hover behavior
+    function setupNestedSubmenuHover(parentDropdown) {
+        const nestedToggles = parentDropdown.querySelectorAll('[data-bs-toggle="collapse"]');
+        
+        nestedToggles.forEach(toggle => {
+            const targetId = toggle.getAttribute('data-bs-target');
+            const nestedSubmenu = document.querySelector(targetId);
+            
+            if (!nestedSubmenu) return;
+
+            toggle.addEventListener('mouseenter', () => {
+                if (sidebar.classList.contains('collapsed')) {
+                    const bsCollapse = bootstrap.Collapse.getInstance(nestedSubmenu);
+                    if (bsCollapse) bsCollapse.show();
+                }
+            });
+
+            const handleNestedLeave = (e) => {
+                if (!sidebar.classList.contains('collapsed')) return;
+                
+                const relatedTarget = e.relatedTarget;
+                
+                // Don't close if moving within the nested structure
+                if (relatedTarget && (
+                    nestedSubmenu.contains(relatedTarget) ||
+                    toggle.contains(relatedTarget) ||
+                    relatedTarget.closest('.submenu') === nestedSubmenu
+                )) {
+                    return;
+                }
+                
+                setTimeout(() => {
+                    if (!nestedSubmenu.matches(':hover') && !toggle.matches(':hover')) {
+                        const bsCollapse = bootstrap.Collapse.getInstance(nestedSubmenu);
+                        if (bsCollapse) bsCollapse.hide();
+                    }
+                }, 150);
+            };
+
+            toggle.addEventListener('mouseleave', handleNestedLeave);
+            nestedSubmenu.addEventListener('mouseleave', handleNestedLeave);
+        });
+    }
+
+    // Handle dropdown positioning
+    document.querySelectorAll('.nav-dropdown-menu').forEach(dropdown => {
+        dropdown.addEventListener('show.bs.collapse', function() {
+            positionDropdownMenu(this);
+            // Close other dropdowns
+            document.querySelectorAll('.nav-dropdown-menu.show').forEach(open => {
+                if (open !== this) {
+                    const bsCollapse = bootstrap.Collapse.getInstance(open);
+                    if (bsCollapse) bsCollapse.hide();
+                }
+            });
+        });
+    });
+
+    // Handle sidebar toggle
+    if (toggleSidebar) {
+        toggleSidebar.addEventListener('click', function (e) {
+            e.preventDefault();
+            sidebar.classList.toggle('collapsed');
+            
+            // Toggle content margin
+            if (content) {
+                content.classList.toggle('expanded');
+            }
+
+            // Close all dropdowns when collapsing
+            if (sidebar.classList.contains('collapsed')) {
+                document.querySelectorAll('.nav-dropdown-menu.show').forEach(dropdown => {
+                    const bsCollapse = bootstrap.Collapse.getInstance(dropdown);
+                    if (bsCollapse) bsCollapse.hide();
+                });
+            }
+
+            // Reset hover behavior
+            setupDropdownHover();
+        });
+    }
+
+    // Update positions when window is resized
+    window.addEventListener('resize', function() {
+        const openDropdown = document.querySelector('.nav-dropdown-menu.show');
+        if (openDropdown) {
+            positionDropdownMenu(openDropdown);
+        }
+    });
+
+    // Initialize all collapse elements
+    document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(element => {
+        const targetId = element.getAttribute('data-bs-target');
+        const target = document.querySelector(targetId);
+        if (target) {
+            new bootstrap.Collapse(target, { toggle: false });
+        }
+    });
+
+    // Initial setup
+    setupDropdownHover();
+});
+</script>

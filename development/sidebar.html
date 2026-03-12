@@ -1,0 +1,327 @@
+{% load static %}
+{% load helpers %}
+
+<!-- Sidebar -->
+<div id="sidebar">
+    <div class="logo-container">
+        <div class="d-flex align-items-center">
+            <a href="/">
+                <img src="{% custom_branding_or_static 'logo' 'img/HCLWhiteLogo.png' %}" alt="HCLTech" height="auto"
+                    width="200" class="me-2">
+            </a>
+        </div>
+    </div>
+
+    <nav class="mt-4 nav-wrapper">
+        <div class="nav flex-column">
+            <a href="{% url 'home' %}"
+                class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                <i class="bi bi-house-door"></i>
+                <span class="menu-text">HOME</span>
+            </a>
+
+            <!-- Dashboard Dropdown -->
+            <a href="#" class="nav-link" data-bs-toggle="collapse" data-bs-target="#dashboardDropdown"
+                aria-expanded="false">
+                <i class="bi bi-speedometer2"></i>
+                <span class="menu-text">Dashboard</span>
+            </a>
+            <ul class="collapse nav-dropdown-menu" id="dashboardDropdown">
+                <li>
+                    <a href="#">
+                        <i class="bi bi-people"></i>
+                        <span class="menu-text">CIO/CTO View</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="bi bi-database"></i>
+                        <span class="menu-text">Observability</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <span class="menu-text">Reports</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="bi bi-graph-up"></i>
+                        <span class="menu-text">Metrics</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Work Flow Builder -->
+            <a href="#" class="nav-link">
+                <i class="bi bi-gear-fill"></i>
+                <span class="menu-text">Workflow Builder</span>
+            </a>
+
+            <!-- Network Catalog -->
+            <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#networkCatalogSubmenu"
+                aria-expanded="false" aria-controls="networkCatalogSubmenu">
+                <i class="bi bi-diagram-3"></i>
+                <span class="menu-text">Network Catalog</span>
+            </a>
+            <div id="networkCatalogSubmenu" class="collapse nav-dropdown-menu">
+                <ul class="nav flex-column submenu">
+
+                    <!-- Private Section -->
+                    <li class="nav-item">
+                        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse"
+                            data-bs-target="#networkPrivateSubmenu" aria-expanded="false"
+                            aria-controls="networkPrivateSubmenu">
+                            <i class="bi bi-lock-fill"></i>
+                            <span class="menu-text">Private</span>
+                        </a>
+                        <div id="networkPrivateSubmenu" class="collapse submenu">
+                            <ul class="nav flex-column">
+                                <li>
+                                    <a href="#" class="nav-link">
+                                        <i class="bi bi-hdd-network"></i>
+                                        <span class="menu-text">CISCO</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link">
+                                        <i class="bi bi-server"></i>
+                                        <span class="menu-text">ARISTA</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link">
+                                        <i class="bi bi-hdd-fill"></i>
+                                        <span class="menu-text">HPE</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link">
+                                        <i class="bi bi-pci-card-network"></i>
+                                        <span class="menu-text">JUNIPER</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link">
+                                        <i class="bi bi-cloudy-fill"></i>
+                                        <span class="menu-text">F5</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <!-- Public Section -->
+                    <li class="nav-item">
+                        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse"
+                            data-bs-target="#networkPublicSubmenu" aria-expanded="false"
+                            aria-controls="networkPublicSubmenu">
+                            <i class="bi bi-globe2"></i>
+                            <span class="menu-text">Public</span>
+                        </a>
+                        <div id="networkPublicSubmenu" class="collapse submenu">
+                            <ul class="nav flex-column">
+
+                                <!-- AWS -->
+                                <li class="nav-item">
+                                    <a class="nav-link collapsed" href="#" data-bs-toggle="collapse"
+                                        data-bs-target="#networkAwsSubmenu" aria-expanded="false"
+                                        aria-controls="networkAwsSubmenu">
+                                        <i class="bi bi-amazon"></i>
+                                        <span class="menu-text">AWS</span>
+                                    </a>
+                                    <div id="networkAwsSubmenu" class="collapse submenu">
+                                        <ul class="nav flex-column">
+                                            <li>
+                                                <a class="nav-link" href="#">
+                                                    <i class="bi bi-diagram-2-fill"></i>
+                                                    <span class="menu-text">VPC Catalog</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+
+                                <!-- Azure -->
+                                <li class="nav-item">
+                                    <a class="nav-link" href="#">
+                                        <i class="bi bi-windows"></i>
+                                        <span class="menu-text">Azure</span>
+                                    </a>
+                                </li>
+
+                            </ul>
+                        </div>
+                    </li>
+
+                </ul>
+            </div>
+
+            <!-- SOT View -->
+            <a href="{% url 'sot' %}"
+                class="nav-link {% if request.resolver_match.url_name == 'sot' %}active{% endif %}">
+                <i class="bi bi-database"></i>
+                <span class="menu-text">SOT View</span>
+            </a>
+
+            <!-- Digital Twin -->
+            <a href="#" class="nav-link">
+                <i class="bi bi-box"></i>
+                <span class="menu-text">DIGITAL TWIN</span>
+            </a>
+
+            <!-- Gen AI -->
+            <a href="#" class="nav-link" data-bs-toggle="collapse" data-bs-target="#genaiDropdown"
+                aria-expanded="false">
+                <i class="bi bi-robot"></i>
+                <span class="menu-text">Gen AI</span>
+            </a>
+            <ul class="collapse nav-dropdown-menu" id="genaiDropdown">
+                <li>
+                    <a href="#" class="nav-link">
+                        <i class="bi bi-stars"></i>
+                        <span class="menu-text">Packet Buddy</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-link">
+                        <i class="bi bi-chat-dots"></i>
+                        <span class="menu-text">AI Assistant</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Integration -->
+            <a href="#" class="nav-link">
+                <i class="bi bi-diagram-3"></i>
+                <span class="menu-text">INTEGRATION</span>
+            </a>
+
+            <!-- Circuit Telemetry -->
+            <a href="#" class="nav-link">
+                <i class="bi bi-cpu"></i>
+                <span class="menu-text">Circuit Telemetry</span>
+            </a>
+
+            <!-- Inventory -->
+            <a href="#" class="nav-link">
+                <i class="bi bi-search"></i>
+                <span class="menu-text">INVENTORY</span>
+            </a>
+
+            <!-- Site Onboarding -->
+            <a href="#" class="nav-link" data-bs-toggle="collapse" data-bs-target="#siteOnboardingDropdown"
+                aria-expanded="false">
+                <i class="bi bi-building-add"></i>
+                <span class="menu-text">Site Onboarding</span>
+            </a>
+            <ul class="collapse nav-dropdown-menu" id="siteOnboardingDropdown">
+                <li>
+                    <a href="#">
+                        <i class="bi bi-plus-circle"></i>
+                        <span class="menu-text">New Site Onboarding</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="bi bi-list-task"></i>
+                        <span class="menu-text">Onboarding Projects</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="bi bi-layers"></i>
+                        <span class="menu-text">Workflow Tiers</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Engineer Console -->
+            <a href="#" class="nav-link" data-bs-toggle="collapse" data-bs-target="#engineerConsoleDropdown"
+                aria-expanded="false">
+                <i class="bi bi-terminal"></i>
+                <span class="menu-text">Engineer Console</span>
+            </a>
+            <ul class="collapse nav-dropdown-menu" id="engineerConsoleDropdown">
+                <li>
+                    <a href="#">
+                        <i class="bi bi-terminal"></i>
+                        <span class="menu-text">Main Console</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="mdi mdi-console"></i>
+                        <span class="menu-text">Device Console</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="bi bi-link-45deg"></i>
+                        <span class="menu-text">Useful Links</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <span class="menu-text">Documentation</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Admin -->
+            <a href="#" class="nav-link" data-bs-toggle="collapse" data-bs-target="#adminDropdown"
+                aria-expanded="false">
+                <i class="bi bi-person-circle"></i>
+                <span class="menu-text">Admin</span>
+            </a>
+            <ul class="collapse nav-dropdown-menu" id="adminDropdown">
+                <li>
+                    <a href="{% url 'about' %}">
+                        <i class="bi bi-info-circle"></i>
+                        <span class="menu-text">About</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'user:profile' %}">
+                        <i class="bi bi-person-square"></i>
+                        <span class="menu-text">Profile</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'worker_status' %}">
+                        <i class="bi bi-hdd-network"></i>
+                        <span class="menu-text">Worker Status</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'admin:index' %}">
+                        <i class="bi bi-gear-fill"></i>
+                        <span class="menu-text">Admin</span>
+                    </a>
+                </li>
+                <li class="divider"></li>
+                <li>
+                    <a href="{% url 'logout' %}">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span class="menu-text">Log out</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Collapse Sidebar Option - Positioned at bottom -->
+    <div class="sidebar-bottom-nav">
+        <a href="#" class="nav-link sidebar-toggle" id="toggleSidebar">
+            <i class="bi bi-arrow-left-square"></i>
+            <span class="menu-text">Collapse Sidebar</span>
+        </a>
+    </div>
+
+    <div class="system-status">
+        <i class="bi bi-circle-fill text-success system-dot"></i>
+        <span class="menu-text ms-2">System Online</span>
+    </div>
+</div>

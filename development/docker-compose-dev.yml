@@ -1,0 +1,111 @@
+services:
+  nautobot:
+    environment:
+      - PYTHONPATH=/source
+      - GUNICORN_CMD_ARGS=--bind=0.0.0.0:8080 --workers=3 --timeout=120
+    command: >
+      sh -c "
+        pip install --user gunicorn &&
+        python -m gunicorn nautobot.core.wsgi:application
+        --bind 0.0.0.0:8080
+        --workers 3
+        --timeout 120
+      "
+    volumes:
+      - "./nautobot_config.py:/opt/nautobot/nautobot_config.py"
+      - "../:/source"
+      - "./viewsets.py:/usr/local/lib/python3.13/site-packages/nautobot/core/views/viewsets.py"
+      - "./media/img/hcl_logo.png:/opt/nautobot/media/img/hcl_logo.png"
+      - "./media/img/favicon.ico:/opt/nautobot/media/img/favicon.ico"
+      - "./custom_helpers.py:/usr/local/lib/python3.13/site-packages/nautobot/custom_helpers.py"
+      - "./users_templates/emails/user_email_changed.html:/usr/local/lib/python3.13/site-packages/nautobot/users/templates/emails/user_email_changed.html"
+      - "./users_templates/emails/user_password_changed.html:/usr/local/lib/python3.13/site-packages/nautobot/users/templates/emails/user_password_changed.html"
+      - "./custom_validators_password.py:/usr/local/lib/python3.13/site-packages/nautobot/custom_validators/password.py"
+      - "./middleware.py:/usr/local/lib/python3.13/site-packages/nautobot/core/middleware.py"
+      - "./core_jobs_init.py:/usr/local/lib/python3.13/site-packages/nautobot/core/jobs/__init__.py"
+      - "./core_signals.py:/usr/local/lib/python3.13/site-packages/nautobot/core/signals.py"
+      - "./core_views_init.py:/usr/local/lib/python3.13/site-packages/nautobot/core/views/__init__.py"
+      - "./core_urls.py:/usr/local/lib/python3.13/site-packages/nautobot/core/urls.py"
+      - "./about.html:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/about.html"
+      - "./admin_base.html:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/admin/base.html"
+      - "./users_models.py:/usr/local/lib/python3.13/site-packages/nautobot/users/models.py"
+      - "./colors.scss:/usr/local/lib/python3.13/site-packages/nautobot/ui/src/scss/colors.scss"
+      - "./nautobot.scss:/usr/local/lib/python3.13/site-packages/nautobot/ui/src/scss/nautobot.scss"
+      - "./nautobot.css:/usr/local/lib/python3.13/site-packages/nautobot/project-static/dist/css/nautobot.css"
+      - "./base_django.html:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/base_django.html"
+      - "./core_template_inc_nav_menu.html:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/inc/nav_menu.html"
+      - "./core_template_40x.html:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/40x.html"
+      - "./core_template_500.html:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/500.html"
+      - "./core_template_inc_footer.html:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/inc/footer.html"
+      - "./core_template_inc_media.html:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/inc/media.html"
+      - "./core_template_inc_page_title.html:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/inc/page_title.html"
+      - "./core_templates_landing.html:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/landing.html"
+      - "./core_templates_sidebar.html:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/sidebar.html"
+      - "./extras_navigation.py:/usr/local/lib/python3.13/site-packages/nautobot/extras/navigation.py"            
+      # - "./extras_models.py:/usr/local/lib/python3.13/site-packages/nautobot/extras/models/models.py"            
+      
+      # Additional files that were previously copied manually via docker cp
+      - "./admin_index.html:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/admin/index.html"
+      - "./worker_status.html:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/utilities/worker_status.html"
+      - "./profile.html:/usr/local/lib/python3.13/site-packages/nautobot/users/templates/users/profile.html"
+      - "./users_base.html:/usr/local/lib/python3.13/site-packages/nautobot/users/templates/users/base.html"
+      - "./base_custom.html:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/base_custom.html"
+      - "./header.html:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/inc/header.html"
+      
+      
+    
+
+  worker:
+    entrypoint:
+      - "sh"
+      - "-c"
+      - "nautobot-server celery worker -l INFO --events"
+    volumes:
+      - "./nautobot_config.py:/opt/nautobot/nautobot_config.py"
+      - "../:/source"
+      - "./viewsets.py:/usr/local/lib/python3.13/site-packages/nautobot/core/views/viewsets.py"
+      - "./media/img/hcl_logo.png:/opt/nautobot/media/img/hcl_logo.png"
+      - "./custom_helpers.py:/usr/local/lib/python3.13/site-packages/nautobot/custom_helpers.py"
+      - "./users_templates/emails/user_email_changed.html:/usr/local/lib/python3.13/site-packages/nautobot/users/templates/emails/user_email_changed.html"
+      - "./users_templates/emails/user_password_changed.html:/usr/local/lib/python3.13/site-packages/nautobot/users/templates/emails/user_password_changed.html"
+      - "./custom_validators_password.py:/usr/local/lib/python3.13/site-packages/nautobot/custom_validators/password.py"
+      - "./middleware.py:/usr/local/lib/python3.13/site-packages/nautobot/core/middleware.py"
+      - "./core_jobs_init.py:/usr/local/lib/python3.13/site-packages/nautobot/core/jobs/__init__.py"
+      - "./core_signals.py:/usr/local/lib/python3.13/site-packages/nautobot/core/signals.py"
+      - "./users_models.py:/usr/local/lib/python3.13/site-packages/nautobot/users/models.py"
+      - "./core_template_inc_nav_menu.html:/usr/local/lib/python3.13/site-packages/nautobot/core/templates/inc/nav_menu.html"
+    environment:
+      - PYTHONPATH=/source
+
+  beat:
+    entrypoint:
+      - "sh"
+      - "-c"
+      - "nautobot-server celery beat -l INFO"
+    volumes:
+      - "./nautobot_config.py:/opt/nautobot/nautobot_config.py"
+      - "../:/source"
+    environment:
+      - PYTHONPATH=/source"
+
+  
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on:
+      nautobot:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs/fullchain.pem:/etc/ssl/certs/nautobot.crt:ro
+      - ./certs/privkey.pem:/etc/ssl/private/nautobot.key:ro
+      - ./static:/opt/nautobot/static:ro
+      - ./media:/opt/nautobot/media:ro 
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+

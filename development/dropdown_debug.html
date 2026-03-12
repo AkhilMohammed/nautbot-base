@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dropdown Debug Test</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <h2>Bootstrap Dropdown Test</h2>
+        
+        <!-- Test dropdown similar to your header -->
+        <div class="dropdown">
+            <button class="btn dropdown-toggle align-items-center d-inline-flex gap-2" 
+                    type="button" 
+                    data-bs-toggle="dropdown" 
+                    aria-expanded="false">
+                sameer
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="#">About AI Force NetOps</a></li>
+                <li><a class="dropdown-item" href="#">Profile</a></li>
+                <li><a class="dropdown-item" href="#">Approval Dashboard</a></li>
+                <li><a class="dropdown-item" href="#">Worker Status</a></li>
+                <li><a class="dropdown-item" href="#">Admin</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Debug script to monitor dropdown events
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropdown = document.querySelector('.dropdown');
+            const button = dropdown.querySelector('.dropdown-toggle');
+            const menu = dropdown.querySelector('.dropdown-menu');
+            
+            // Monitor all dropdown events
+            dropdown.addEventListener('show.bs.dropdown', function(e) {
+                console.log('Dropdown show event triggered');
+            });
+            
+            dropdown.addEventListener('shown.bs.dropdown', function(e) {
+                console.log('Dropdown shown event triggered');
+                console.log('Menu classes:', menu.className);
+            });
+            
+            dropdown.addEventListener('hide.bs.dropdown', function(e) {
+                console.log('Dropdown hide event triggered');
+            });
+            
+            dropdown.addEventListener('hidden.bs.dropdown', function(e) {
+                console.log('Dropdown hidden event triggered');
+                console.log('Menu classes:', menu.className);
+            });
+            
+            // Monitor button clicks
+            button.addEventListener('click', function(e) {
+                console.log('Button clicked');
+                console.log('Button aria-expanded:', button.getAttribute('aria-expanded'));
+                setTimeout(() => {
+                    console.log('After click - Menu classes:', menu.className);
+                    console.log('After click - Button aria-expanded:', button.getAttribute('aria-expanded'));
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>
